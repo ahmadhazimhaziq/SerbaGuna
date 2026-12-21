@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Serbaguna</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5b36a0">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Kumpulan alat harian bergaya Material You: kalkulator, konversi satuan, catatan tugas, stopwatch, timer, dan pembuat kata sandi. Warna tema bisa diganti, ada mode gelap.">
+<style>
+:root{--h:265;--bg:hsl(var(--h) 45% 98%);--card:hsl(var(--h) 35% 93%);--pc:hsl(var(--h) 75% 87%);--p:hsl(var(--h) 50% 42%);--onp:#fff;--t:hsl(var(--h) 18% 12%);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:hsl(var(--h) 14% 8%);--card:hsl(var(--h) 13% 15%);--pc:hsl(var(--h) 35% 30%);--p:hsl(var(--h) 80% 80%);--onp:hsl(var(--h) 50% 18%);--t:hsl(var(--h) 20% 92%)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:hsl(var(--h) 14% 8%);--card:hsl(var(--h) 13% 15%);--pc:hsl(var(--h) 35% 30%);--p:hsl(var(--h) 80% 80%);--onp:hsl(var(--h) 50% 18%);--t:hsl(var(--h) 20% 92%)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,Roboto,sans-serif}
+main{max-width:460px;margin:auto;padding:16px 16px 110px}
+header{display:flex;align-items:center;gap:10px}
+h1{flex:1;font-size:32px;font-weight:500;margin:8px 0}
+button,input,select,textarea{font:inherit;color:inherit;border:0}
+button{background:var(--pc);border-radius:99px;padding:12px 18px;cursor:pointer;transition:border-radius .2s}
+button:active{border-radius:12px}
+button.p{background:var(--p);color:var(--onp)}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input,select{background:var(--bg);border-radius:14px;padding:12px;width:100%;min-width:0}
+section{display:none;background:var(--card);border-radius:28px;padding:18px;margin-top:12px}
+section.on{display:block}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.big{font-size:44px;text-align:right;overflow-wrap:anywhere;margin:8px 0;font-variant-numeric:tabular-nums}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#keys button{aspect-ratio:1.2;font-size:22px;padding:0;background:var(--bg)}
+#keys button.o{background:var(--pc)}#keys button.p{background:var(--p)}
+ul{list-style:none;padding:0}
+li{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:16px;padding:10px 14px;margin-top:6px}
+li span{flex:1;overflow-wrap:anywhere}li input{width:20px;height:20px;accent-color:var(--p)}
+li input:checked+span{text-decoration:line-through;opacity:.5}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{background:none;flex:1;max-width:96px;padding:0;font-size:12px}
+nav b{display:block;font-size:20px;border-radius:99px;padding:3px 0;margin:0 8px 4px;font-weight:500}
+nav .on b{background:var(--pc)}
+#hue{flex:1;accent-color:var(--p)}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="title">Kalkulator</h1><button id="mode" aria-label="Ganti mode terang atau gelap">◐</button></header>
+<label class="row">Warna tema <input id="hue" type="range" min="0" max="359" value="265" style="padding:0"></label>
+
+<section class="on" data-n="Kalkulator"><div class="big" id="disp">0</div><div id="keys"></div></section>
+
+<section data-n="Konversi">
+<select id="cat" aria-label="Jenis"></select>
+<div class="row"><input id="val" type="number" value="1" aria-label="Nilai"><select id="from" aria-label="Dari"></select></div>
+<div class="row">menjadi <select id="to" aria-label="Ke"></select></div>
+<div class="big" id="res"></div></section>
+
+<section data-n="Tugas">
+<div class="row"><input id="task" placeholder="Tulis tugas baru" aria-label="Tugas baru"><button class="p" id="add">Tambah</button></div>
+<ul id="list"></ul></section>
+
+<section data-n="Nota">
+<input id="nt" placeholder="Tajuk nota" aria-label="Tajuk nota">
+<textarea id="nb" rows="4" placeholder="Tulis perkara yang perlu diingat" aria-label="Isi nota" style="width:100%;margin-top:8px;border-radius:14px;padding:12px;background:var(--bg)"></textarea>
+<div class="row"><button class="p" id="nsave">Simpan nota</button></div>
+<div class="row"><input id="nq" type="search" placeholder="Cari nota" aria-label="Cari nota"></div>
+<ul id="notes"></ul></section>
+
+<section data-n="Waktu">
+<div class="big" id="sw">00:00.0</div>
+<div class="row"><button class="p" id="go">Mulai stopwatch</button><button id="rs">Reset</button></div>
+<hr style="opacity:.2;margin:20px 0">
+<div class="row"><input id="min" type="number" min="1" value="5" aria-label="Menit timer"> menit</div>
+<div class="big" id="tm">05:00</div>
+<div class="row"><button class="p" id="tgo">Mulai timer</button><button id="tstop">Batalkan</button></div></section>
+
+<section data-n="Sandi">
+<div class="big" id="pw" style="font-size:24px;text-align:center"></div>
+<label class="row">Panjang <output id="ln">16</output><input id="len" type="range" min="8" max="32" value="16"></label>
+<div class="row"><button class="p" id="gen">Buat sandi baru</button><button id="copy">Salin</button></div></section>
+</main>
+<nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id),R=document.documentElement;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+const secs=[...document.querySelectorAll('section')];
+['＋','⇄','✓','✎','◷','✱'].forEach((ic,i)=>{
+ const b=document.createElement('button');b.innerHTML='<b>'+ic+'</b>'+secs[i].dataset.n;
+ b.onclick=()=>{secs.forEach((s,j)=>{s.classList.toggle('on',i==j);$('nav').children[j].classList.toggle('on',i==j)});$('title').textContent=secs[i].dataset.n};
+ if(!i)b.className='on';$('nav').append(b)});
+
+$('hue').value=load('hue',265);
+($('hue').oninput=()=>{R.style.setProperty('--h',$('hue').value);save('hue',$('hue').value)})();
+$('mode').onclick=()=>{const d=R.dataset.theme?R.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;R.dataset.theme=d?'light':'dark'};
+
+let ex='';
+function calc(s){const t=s.match(/\d*\.?\d+\.?|[+\-×÷]/g)||[];let i=0;
+ const num=()=>t[i]=='-'?(i++,-num()):+t[i++];
+ const term=()=>{let v=num();while(t[i]=='×'||t[i]=='÷')v=t[i++]=='×'?v*num():v/num();return v};
+ let v=term();while(i<t.length)v=t[i++]=='+'?v+term():v-term();
+ return Number.isFinite(v)?String(+v.toPrecision(12)):'Tidak bisa dihitung'}
+['C','⌫','%','÷','7','8','9','×','4','5','6','-','1','2','3','+','00','0','.','='].forEach(k=>{
+ const b=document.createElement('button');b.textContent=k;b.className=k=='='?'p':/[C⌫%÷×\-+]/.test(k)?'o':'';
+ b.onclick=()=>{if(/[a-z]/i.test(ex)&&ex!='C')ex='';
+  if(k=='C')ex='';else if(k=='⌫')ex=ex.slice(0,-1);
+  else if(k=='=')ex=ex?calc(ex):'';
+  else if(k=='%')ex=ex.replace(/[\d.]+$/,n=>+(n/100).toPrecision(12));
+  else ex+=k;
+  $('disp').textContent=ex||'0'};
+ $('keys').append(b)});
+
+const U={Panjang:{meter:1,kilometer:1000,sentimeter:.01,inci:.0254,kaki:.3048,mil:1609.344},Berat:{kilogram:1,gram:.001,ons:.1,pon:.45359237,ton:1000},Suhu:{Celsius:0,Fahrenheit:0,Kelvin:0},Data:{MB:1,KB:1/1024,GB:1024,TB:1048576}};
+const opts=(el,a)=>el.innerHTML=a.map(x=>'<option>'+x+'</option>').join('');
+function conv(){const v=parseFloat($('val').value),f=$('from').value,t=$('to').value,c=$('cat').value;let r;
+ if(isNaN(v))return $('res').textContent='Isi angka';
+ if(c=='Suhu'){const k=f=='Celsius'?v+273.15:f=='Fahrenheit'?(v-32)*5/9+273.15:v;r=t=='Celsius'?k-273.15:t=='Fahrenheit'?(k-273.15)*9/5+32:k}else r=v*U[c][f]/U[c][t];
+ $('res').textContent=(+r.toPrecision(8)).toLocaleString('id-ID',{maximumFractionDigits:8})}
+opts($('cat'),Object.keys(U));
+($('cat').onchange=()=>{const a=Object.keys(U[$('cat').value]);opts($('from'),a);opts($('to'),a);$('to').selectedIndex=1;conv()})();
+$('val').oninput=$('from').onchange=$('to').onchange=conv;
+
+let tasks=load('tasks',[]);
+function draw(){save('tasks',tasks);$('list').innerHTML='';
+ if(!tasks.length)$('list').innerHTML='<li>Belum ada tugas. Tambahkan yang pertama.</li>';
+ tasks.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<input type="checkbox" aria-label="Selesai"><span></span><button aria-label="Hapus">✕</button>';
+  const c=li.children;c[0].checked=x.d;c[1].textContent=x.t;c[0].onchange=()=>{x.d=c[0].checked;draw()};c[2].onclick=()=>{tasks.splice(i,1);draw()};$('list').append(li)})}
+$('add').onclick=()=>{const t=$('task').value.trim();if(t){tasks.push({t,d:false});$('task').value='';draw()}};
+$('task').onkeydown=e=>{if(e.key=='Enter')$('add').click()};draw();
+
+let notes=load('notes',[]),ed=null;
+function drawN(){const q=$('nq').value.toLowerCase(),ul=$('notes');ul.innerHTML='';
+ notes.filter(n=>(n.t+' '+n.b).toLowerCase().includes(q)).forEach(n=>{const li=document.createElement('li');li.innerHTML='<span style="white-space:pre-wrap"><strong></strong><br><small></small></span><button aria-label="Ubah">✎</button><button aria-label="Padam">✕</button>';
+  li.querySelector('strong').textContent=n.t;li.querySelector('small').textContent=n.b;const[,e,x]=li.children;
+  e.onclick=()=>{ed=n;$('nt').value=n.t;$('nb').value=n.b;$('nb').focus()};
+  x.onclick=()=>{if(x.textContent=='✕'){x.textContent='Padam?';return}notes=notes.filter(m=>m!=n);if(ed==n)ed=null;save('notes',notes);drawN()};ul.append(li)});
+ if(!ul.children.length)ul.innerHTML='<li>'+(q?'Tiada nota yang sepadan.':'Belum ada nota.')+'</li>'}
+$('nsave').onclick=()=>{const t=$('nt').value.trim(),b=$('nb').value.trim();if(!t&&!b)return;
+ if(ed)Object.assign(ed,{t:t||'Tanpa tajuk',b});else notes.unshift({t:t||'Tanpa tajuk',b});
+ ed=null;$('nt').value=$('nb').value='';save('notes',notes);drawN()};
+$('nq').oninput=drawN;drawN();
+
+const p=n=>String(n).padStart(2,'0');
+let st=0,acc=0,run=false,end=0;
+$('go').onclick=()=>{if(run)acc+=Date.now()-st;else st=Date.now();run=!run;$('go').textContent=run?'Jeda stopwatch':'Lanjutkan'};
+$('rs').onclick=()=>{acc=0;run=false;$('go').textContent='Mulai stopwatch'};
+const mins=()=>Math.max(1,Math.round(+$('min').value||1));
+const fmt=s=>p(s/60|0)+':'+p(s%60);
+$('tgo').onclick=()=>{end=Date.now()+mins()*6e4};
+$('tstop').onclick=$('min').oninput=()=>{end=0;$('tm').textContent=fmt(mins()*60)};
+setInterval(()=>{const ms=acc+(run?Date.now()-st:0);$('sw').textContent=fmt(ms/1000|0)+'.'+(ms/100%10|0);
+ if(end){const s=Math.ceil((end-Date.now())/1000);if(s>0)$('tm').textContent=fmt(s);else{end=0;$('tm').textContent='Waktu habis';navigator.vibrate?.(500)}}},100);
+
+const gen=()=>{const c='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?',n=+$('len').value;$('ln').textContent=n;
+ $('pw').textContent=[...crypto.getRandomValues(new Uint32Array(n))].map(x=>c[x%c.length]).join('')};
+$('gen').onclick=$('len').oninput=gen;gen();
+$('copy').onclick=()=>navigator.clipboard.writeText($('pw').textContent).then(()=>$('copy').textContent='Tersalin',()=>$('copy').textContent='Tekan lama sandi untuk menyalin').finally(()=>setTimeout(()=>$('copy').textContent='Salin',2000));
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
